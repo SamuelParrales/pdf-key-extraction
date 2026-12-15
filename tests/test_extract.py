@@ -220,6 +220,29 @@ def test_build_tables_groups_items_into_rows_by_header():
     assert row1[1]["value"] == pytest.approx(2.00)
 
 
+def test_score_column_candidate_is_positive_and_prefers_centered():
+    extractor = make_extractor()
+    header_bbox = (0, 0, 100, 10)
+    centered = extractor._score_column_candidate(header_bbox, (0, 20, 100, 30))
+    off_center = extractor._score_column_candidate(header_bbox, (40, 20, 140, 30))
+    assert centered > 0 and off_center > 0
+    assert centered > off_center
+
+
+def test_resolve_row_reliable_when_best_candidate_clearly_closer():
+    extractor = make_extractor()
+    header_bbox = (0, 0, 100, 10)
+    candidates = [
+        {"item": {"text": "A", "label": "ITEM_T1_NAME"}, "column": "NAME",
+         "score": extractor._score_column_candidate(header_bbox, (0, 20, 100, 30))},
+        {"item": {"text": "B", "label": "ITEM_T1_NAME"}, "column": "NAME",
+         "score": extractor._score_column_candidate(header_bbox, (300, 20, 400, 30))},
+    ]
+    row = extractor._resolve_row([candidates])
+    assert row[0]["value"] == "A"
+    assert row[0]["is_reliable"] is True
+
+
 def test_build_tables_empty_when_no_entities_match():
     extractor = make_extractor()
     assert extractor._build_tables([]) == []
