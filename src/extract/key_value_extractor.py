@@ -399,7 +399,8 @@ class KeyValueExtractor:
         header_center = (hx0 + hx1) / 2
         item_center = (ix0 + ix1) / 2
 
-        return -abs(header_center - item_center)
+        # Positivo (como en el formulario) para que _is_reliable pueda calcular el margen relativo
+        return self.PAGE_MAX_DISTANCE - abs(header_center - item_center)
 
     def _resolve_row(self, column_candidates):
         row = []
